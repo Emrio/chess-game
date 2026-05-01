@@ -84,9 +84,30 @@ impl Chess {
     /// Attempt a move in UCI notation (e.g. "e2e4", "e1g1", "e7e8q").
     /// Returns "OK", "ILLEGAL", "CHECKMATE", "STALEMATE", or "DRAW".
     pub fn make_move(&mut self, uci: &str) -> String {
-        println!("{:?}", uci.parse::<Move>());
+        let Ok(Move {
+            from,
+            to,
+            pawn_upgrade,
+        }) = uci.parse()
+        else {
+            return "ILLEGAL".into();
+        };
 
-        todo!()
+        if !self.get_moves(from).contains(&to) {
+            return "ILLEGAL".into();
+        }
+
+        match self.get_piece_mut(from).take() {
+            None => unreachable!(),
+            Some(BoardPiece(Piece::Pawn, player)) if to.file.is_promotion_file(player) => {
+                *self.get_piece_mut(to) = Some(BoardPiece(pawn_upgrade.to_piece(), player))
+            }
+            piece => *self.get_piece_mut(to) = piece,
+        }
+
+        self.player = self.player.opposite();
+
+        "OK".into()
     }
 
     /// Print the board: rank 8 at top, files a-h left to right.
@@ -182,7 +203,7 @@ impl Chess {
                     Some(north) if self.is_free(north) => {
                         if let Some(north2) = north.neighbour(Direction::North)
                             && self.is_free(north2)
-                            && position.file.is_white_pawn_rank()
+                            && position.file.is_white_pawn_file()
                         {
                             return vec![north, north2];
                         }
@@ -196,7 +217,7 @@ impl Chess {
                     Some(south) if self.is_free(south) => {
                         if let Some(south2) = south.neighbour(Direction::South)
                             && self.is_free(south2)
-                            && position.file.is_black_pawn_rank()
+                            && position.file.is_black_pawn_file()
                         {
                             return vec![south, south2];
                         }

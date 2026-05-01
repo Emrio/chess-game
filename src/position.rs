@@ -1,5 +1,7 @@
 use std::{fmt::Display, str::FromStr};
 
+use crate::{Player, piece::Piece};
+
 #[derive(Debug, PartialEq, Eq)]
 pub enum MoveParseFailure {
     RankOutOfRange,
@@ -86,12 +88,19 @@ impl File {
         }
     }
 
-    pub(crate) fn is_white_pawn_rank(self) -> bool {
+    pub(crate) fn is_white_pawn_file(self) -> bool {
         self.0 == 6
     }
 
-    pub(crate) fn is_black_pawn_rank(self) -> bool {
+    pub(crate) fn is_black_pawn_file(self) -> bool {
         self.0 == 1
+    }
+
+    pub(crate) fn is_promotion_file(self, player: Player) -> bool {
+        match player {
+            Player::White => self.0 == 0,
+            Player::Black => self.0 == 7,
+        }
     }
 }
 
@@ -221,12 +230,22 @@ impl Display for Position {
 }
 
 #[derive(Debug, PartialEq, Eq)]
-enum PawnUpgrade {
+pub(crate) enum PawnUpgrade {
     Bishop,
     Knight,
     Rook,
     Queen,
-    Undefined,
+}
+
+impl PawnUpgrade {
+    pub(crate) fn to_piece(self) -> Piece {
+        match self {
+            PawnUpgrade::Bishop => Piece::Bishop,
+            PawnUpgrade::Knight => Piece::Knight,
+            PawnUpgrade::Rook => Piece::Rook,
+            PawnUpgrade::Queen => Piece::Queen,
+        }
+    }
 }
 
 impl FromStr for PawnUpgrade {
@@ -234,8 +253,7 @@ impl FromStr for PawnUpgrade {
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         Ok(match s {
-            "" => PawnUpgrade::Undefined,
-            "q" => PawnUpgrade::Queen,
+            "" | "q" => PawnUpgrade::Queen,
             "r" => PawnUpgrade::Rook,
             "n" => PawnUpgrade::Knight,
             "b" => PawnUpgrade::Bishop,
@@ -246,9 +264,9 @@ impl FromStr for PawnUpgrade {
 
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) struct Move {
-    from: Position,
-    to: Position,
-    pawn_upgrade: PawnUpgrade,
+    pub(crate) from: Position,
+    pub(crate) to: Position,
+    pub(crate) pawn_upgrade: PawnUpgrade,
 }
 
 impl FromStr for Move {

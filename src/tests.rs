@@ -159,3 +159,45 @@ fn moves_rook() {
     assert!(moves.contains(&"c5".parse().unwrap()));
     assert!(moves.contains(&"c6".parse().unwrap()));
 }
+
+#[test]
+fn make_move_simple() {
+    let mut game = ChessBuilder::new()
+        .set_player(Player::White)
+        .place("P", "f3")
+        .build();
+
+    let final_game = ChessBuilder::new().place("P", "f4").build();
+
+    assert_eq!(game.make_move("f3f4"), "OK");
+
+    assert_eq!(game.print_board(), final_game.print_board());
+}
+
+#[test]
+fn make_move_pawn_promotion_explicit() {
+    let mut game = ChessBuilder::new()
+        .set_player(Player::White)
+        .place("P", "f7")
+        .build();
+
+    let final_game = ChessBuilder::new().place("N", "f8").build();
+
+    assert_eq!(game.make_move("f7f8n"), "OK");
+
+    assert_eq!(game.print_board(), final_game.print_board());
+}
+
+#[test]
+fn make_move_pawn_promotion_implicit() {
+    let mut game = ChessBuilder::new()
+        .set_player(Player::Black)
+        .place("p", "f2")
+        .build();
+
+    let final_game = ChessBuilder::new().place("q", "f1").build();
+
+    assert_eq!(game.make_move("f2f1"), "OK");
+
+    assert_eq!(game.print_board(), final_game.print_board());
+}
