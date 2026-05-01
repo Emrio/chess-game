@@ -3,6 +3,8 @@ use std::{
     str::FromStr,
 };
 
+use crate::position::Direction;
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Player {
     White,
@@ -14,6 +16,13 @@ impl Player {
         match self {
             Player::White => Player::Black,
             Player::Black => Player::White,
+        }
+    }
+
+    pub(crate) fn move_direction(self) -> Direction {
+        match self {
+            Player::White => Direction::North,
+            Player::Black => Direction::South,
         }
     }
 }

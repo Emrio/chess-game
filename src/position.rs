@@ -88,12 +88,11 @@ impl File {
         }
     }
 
-    pub(crate) fn is_white_pawn_file(self) -> bool {
-        self.0 == 6
-    }
-
-    pub(crate) fn is_black_pawn_file(self) -> bool {
-        self.0 == 1
+    pub(crate) fn is_pawn_file(self, player: Player) -> bool {
+        match player {
+            Player::White => self.0 == 6,
+            Player::Black => self.0 == 1,
+        }
     }
 
     pub(crate) fn is_promotion_file(self, player: Player) -> bool {
@@ -167,7 +166,7 @@ impl Position {
         })
     }
 
-    fn from_path(self, path: &[Direction]) -> Option<Self> {
+    pub(crate) fn from_path(self, path: &[Direction]) -> Option<Self> {
         path.iter().fold(Some(self), |cur, next_direction| {
             cur.and_then(|pos| pos.neighbour(*next_direction))
         })

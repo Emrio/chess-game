@@ -157,13 +157,12 @@ impl Chess {
         self.get_piece(position).is_none()
     }
 
-    // fn is_takeable(&self, position: Position, me: Player) -> bool {
-    //     let Some(BoardPiece(_, player)) = self.get_piece(position) else {
-    //         return false;
-    //     };
-
-    //     player == me.opposite()
-    // }
+    fn is_takeable(&self, position: Position) -> bool {
+        match self.get_piece(position) {
+            Some(BoardPiece(_, player)) => player == self.player.opposite(),
+            None => false,
+        }
+    }
 
     fn is_free_or_takeable(&self, position: Position) -> bool {
         match self.get_piece(position) {
@@ -198,33 +197,32 @@ impl Chess {
             None => vec![],
             Some(BoardPiece(_, player)) if player != self.player => vec![],
             // TODO: en passant
-            Some(BoardPiece(Piece::Pawn, Player::White)) => {
-                match position.neighbour(Direction::North) {
-                    Some(north) if self.is_free(north) => {
-                        if let Some(north2) = north.neighbour(Direction::North)
-                            && self.is_free(north2)
-                            && position.file.is_white_pawn_file()
+            Some(BoardPiece(Piece::Pawn, player)) => {
+                let direction = player.move_direction();
+
+                let marching_moves = match position.neighbour(direction) {
+                    Some(next_position) if self.is_free(next_position) => {
+                        if let Some(next_position2) = next_position.neighbour(direction)
+                            && self.is_free(next_position2)
+                            && position.file.is_pawn_file(player)
                         {
-                            return vec![north, north2];
+                            return vec![next_position, next_position2];
                         }
-                        vec![north]
+                        vec![next_position]
                     }
                     Some(_) | None => vec![],
-                }
-            }
-            Some(BoardPiece(Piece::Pawn, Player::Black)) => {
-                match position.neighbour(Direction::South) {
-                    Some(south) if self.is_free(south) => {
-                        if let Some(south2) = south.neighbour(Direction::South)
-                            && self.is_free(south2)
-                            && position.file.is_black_pawn_file()
-                        {
-                            return vec![south, south2];
-                        }
-                        vec![south]
-                    }
-                    Some(_) | None => vec![],
-                }
+                };
+
+                let capture_moves = [
+                    position.from_path(&[direction, Direction::East]),
+                    position.from_path(&[direction, Direction::West]),
+                ]
+                .into_iter()
+                .flatten()
+                .filter(|pos| self.is_takeable(*pos))
+                .collect();
+
+                [marching_moves, capture_moves].concat()
             }
             Some(BoardPiece(Piece::Rook, _)) => [
                 self.get_straight_line_moves(position, Direction::North),

@@ -201,3 +201,28 @@ fn make_move_pawn_promotion_implicit() {
 
     assert_eq!(game.print_board(), final_game.print_board());
 }
+
+#[test]
+fn make_move_pawn_takes() {
+    let mut game = ChessBuilder::new()
+        .set_player(Player::Black)
+        .place("p", "f5")
+        .place("Q", "e4")
+        .place("Q", "g4")
+        .build();
+
+    let final_game = ChessBuilder::new()
+        .place("Q", "e4")
+        .place("p", "g4")
+        .build();
+
+    let moves = game.get_moves("f5".into());
+    assert_eq!(moves.len(), 3);
+    assert!(moves.contains(&"e4".into()));
+    assert!(moves.contains(&"f4".into()));
+    assert!(moves.contains(&"g4".into()));
+
+    assert_eq!(game.make_move("f5g4"), "OK");
+
+    assert_eq!(game.print_board(), final_game.print_board());
+}
