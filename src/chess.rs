@@ -104,7 +104,7 @@ impl Chess {
             .join("\n")
     }
 
-    pub fn print_board_coordinates(&self) -> String {
+    pub fn print_board_fancy(&self) -> String {
         self.board
             .iter()
             .enumerate()
@@ -120,7 +120,8 @@ impl Chess {
             })
             .collect::<Vec<String>>()
             .join("\n")
-            + "\n\n  abcdefgh"
+            + "\n\n  abcdefgh\n\n"
+            + &format!("{} to play.", self.player)
     }
 
     fn get_piece(&self, position: Position) -> Option<BoardPiece> {
@@ -244,7 +245,9 @@ impl Chess {
     /// Return legal destination squares for the piece at sq (e.g. "e2"),
     /// space-separated and sorted. Empty string if no legal moves.
     pub fn moves(&mut self, sq: &str) -> String {
-        let position = sq.into();
+        let Ok(position) = sq.parse() else {
+            return String::new();
+        };
 
         let mut available_positions = self
             .get_moves(position)
