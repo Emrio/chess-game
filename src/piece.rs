@@ -18,6 +18,15 @@ impl Player {
     }
 }
 
+impl Display for Player {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Player::White => f.write_str("White"),
+            Player::Black => f.write_str("Black"),
+        }
+    }
+}
+
 #[derive(Clone, Copy)]
 pub(crate) enum Piece {
     Pawn, // TODO: en-passant
@@ -29,10 +38,10 @@ pub(crate) enum Piece {
 }
 
 #[derive(Clone, Copy)]
-pub(crate) struct BoardPiece(pub(crate) Piece, pub(crate) Player);
+pub struct BoardPiece(pub(crate) Piece, pub(crate) Player);
 
 #[derive(Debug)]
-pub(crate) struct UnsupportedBoardPieceInput;
+pub struct UnsupportedBoardPieceInput;
 
 impl FromStr for BoardPiece {
     type Err = UnsupportedBoardPieceInput;

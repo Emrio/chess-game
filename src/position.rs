@@ -1,7 +1,7 @@
 use std::{fmt::Display, str::FromStr};
 
 #[derive(Debug, PartialEq, Eq)]
-pub(crate) enum MoveParseFailure {
+pub enum MoveParseFailure {
     RankOutOfRange,
     FileOutOfRange,
     InputTooShort,
@@ -134,7 +134,7 @@ pub(crate) enum Direction {
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 
-pub(crate) struct Position {
+pub struct Position {
     pub(crate) rank: Rank,
     pub(crate) file: File,
 }
